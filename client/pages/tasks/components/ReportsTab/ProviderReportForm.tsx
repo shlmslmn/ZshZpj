@@ -349,7 +349,7 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
   const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
   const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
   const openIssues = issues.filter((i) => i.status === "open");
-  const isReportComplete = percentage === 100 && pendingEvidence.length === 0 && openIssues.length === 0;
+  const isReportComplete = percentage >= 100;
 
   return (
     <div className="space-y-6">
@@ -547,12 +547,15 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
                 maxFiles={5}
               />
 
-              <button
-                onClick={() => setShowEvidenceUpload(false)}
-                className="w-full px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowEvidenceUpload(false)}
+                  className="flex-1 px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -662,9 +665,9 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
           <p className="text-gray-700 mb-4">
             When you've completed the work and submitted all required evidence, submit your report for manager review.
           </p>
-          {!isReportComplete && (
+          {percentage < 100 && (
             <p className="text-sm text-orange-600 mb-4">
-              ⚠ Note: You have {pendingEvidence.length} pending evidence submission(s) and {openIssues.length} open issue(s).
+              ⚠ Note: Mark completion at 100% to submit for review.
             </p>
           )}
           <button
