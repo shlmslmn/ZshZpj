@@ -348,8 +348,6 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
 
   const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
   const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
-  const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
-  const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
   const openIssues = issues.filter((i) => i.status === "open");
   const isReportComplete = percentage === 100 && pendingEvidence.length === 0 && openIssues.length === 0;
 
