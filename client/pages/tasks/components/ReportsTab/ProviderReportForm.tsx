@@ -31,7 +31,7 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
   currentUserProfile,
   onReportUpdated,
 }) => {
-  const { uploadFile } = useFileUpload();
+  const { uploadFile, uploadMultipleFiles } = useFileUpload();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [description, setDescription] = useState(taskReport?.description || "");
   const [percentage, setPercentage] = useState(taskReport?.percentage_complete || 0);
@@ -192,26 +192,31 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
     try {
       // Upload all files (proper B2 upload with attachments table)
       const filesToUpload = files.map((f) => f.file);
-      const uploadedFiles = await uploadFile(filesToUpload[0], "tasks");
+      const uploadedFilesList = await uploadMultipleFiles(filesToUpload, "tasks");
 
-      if (!uploadedFiles) {
-        throw new Error("Failed to upload file");
+      if (!uploadedFilesList || uploadedFilesList.length === 0) {
+        throw new Error("Failed to upload files");
       }
 
-      // Insert into task_evidence_submissions with the attachment_id
-      const { error: insertError } = await supabase
-        .from("task_evidence_submissions")
-        .insert({
-          task_id: task.id,
-          provider_id: currentUserProfile.id,
-          attachment_id: uploadedFiles.attachmentId,
-          evidence_type: evidenceType,
-          description: evidenceDescription,
-          submitted_at: new Date().toISOString(),
-        });
+      // Insert each uploaded file into task_evidence_submissions
+      const insertPromises = uploadedFilesList.map((uploadedFile) =>
+        supabase
+          .from("task_evidence_submissions")
+          .insert({
+            task_id: task.id,
+            provider_id: currentUserProfile.id,
+            attachment_id: uploadedFile.attachmentId,
+            evidence_type: evidenceType,
+            description: evidenceDescription,
+            submitted_at: new Date().toISOString(),
+          })
+      );
 
-      if (insertError) {
-        throw insertError;
+      const results = await Promise.all(insertPromises);
+      const hasError = results.some((result) => result.error);
+
+      if (hasError) {
+        throw new Error("Failed to save some evidence submissions");
       }
 
       toast({
@@ -341,6 +346,8 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
     }
   };
 
+  const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
+  const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
   const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
   const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
   const openIssues = issues.filter((i) => i.status === "open");
