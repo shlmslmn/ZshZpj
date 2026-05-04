@@ -19,7 +19,6 @@ const QuickFeedback: React.FC<QuickFeedbackProps> = ({
 
   const handleQuickRating = (rating: number) => {
     // Handle quick rating submission
-    console.log(`Quick rating for ${section}: ${rating}`);
     setShowQuickActions(false);
     // You could show a brief thank you message here
   };

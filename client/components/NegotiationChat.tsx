@@ -221,10 +221,7 @@ const NegotiationChat: React.FC<NegotiationChatProps> = ({
           .from("task_message_attachments")
           .insert(attachmentLinks);
 
-        if (linkError) {
-          console.warn("Warning: Failed to link some attachments:", linkError);
-          // Don't throw - message was created successfully, just log the attachment linking issue
-        }
+        // Don't throw if linking fails - message was created successfully
       }
 
       setMessageText("");

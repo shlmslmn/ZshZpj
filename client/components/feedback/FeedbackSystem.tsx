@@ -54,15 +54,6 @@ const FeedbackSystem: React.FC<FeedbackProps> = ({
 
   const handleFeedbackSubmit = () => {
     // Here you would submit the feedback to your backend
-    console.log({
-      section,
-      rating,
-      feedbackType,
-      feedbackText,
-      name: isAnonymous ? "" : name,
-      email: isAnonymous ? "" : email,
-      timestamp: new Date().toISOString(),
-    });
     setStep("complete");
   };
 

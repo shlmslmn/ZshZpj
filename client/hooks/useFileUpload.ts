@@ -268,16 +268,10 @@ export function useFileUpload() {
           .eq('task_id', taskId);
 
         if (error) {
-          console.error(`[getTaskAttachments] Database error for task ${taskId}:`, {
-            code: error.code,
-            message: error.message,
-            details: error.details,
-          });
           return [];
         }
 
         if (!data) {
-          console.warn(`[getTaskAttachments] No data returned from junction table for task ${taskId}`);
           return [];
         }
 
@@ -285,10 +279,6 @@ export function useFileUpload() {
           .map((row: any) => {
             // Check if relationship was resolved
             if (!row.attachments) {
-              console.warn(
-                `[getTaskAttachments] Broken relationship: attachment_id=${row.attachment_id} not found in attachments table`,
-                { taskId }
-              );
               return null;
             }
 
@@ -296,10 +286,6 @@ export function useFileUpload() {
 
             // Validate required fields
             if (!att.id || !att.b2_url) {
-              console.error(
-                `[getTaskAttachments] Invalid attachment: missing id or b2_url`,
-                { taskId }
-              );
               return null;
             }
 
@@ -315,16 +301,8 @@ export function useFileUpload() {
           })
           .filter((att) => att !== null);
 
-        if (data.length > 0 && attachments.length === 0) {
-          console.error(
-            `[getTaskAttachments] All junction records had broken relationships`,
-            { taskId, count: data.length }
-          );
-        }
-
         return attachments;
       } catch (error) {
-        console.error(`[getTaskAttachments] Unexpected error for task ${taskId}:`, error);
         return [];
       }
     },
@@ -354,16 +332,10 @@ export function useFileUpload() {
           .eq('complaint_id', complaintId);
 
         if (error) {
-          console.error(`[getComplaintAttachments] Database error for complaint ${complaintId}:`, {
-            code: error.code,
-            message: error.message,
-            details: error.details,
-          });
           return [];
         }
 
         if (!data) {
-          console.warn(`[getComplaintAttachments] No data returned from junction table for complaint ${complaintId}`);
           return [];
         }
 
@@ -371,10 +343,6 @@ export function useFileUpload() {
           .map((row: any) => {
             // Check if relationship was resolved
             if (!row.attachments) {
-              console.warn(
-                `[getComplaintAttachments] Broken relationship: attachment_id=${row.attachment_id} not found`,
-                { complaintId }
-              );
               return null;
             }
 
@@ -382,10 +350,6 @@ export function useFileUpload() {
 
             // Validate required fields
             if (!att.id || !att.b2_url) {
-              console.error(
-                `[getComplaintAttachments] Invalid attachment: missing id or b2_url`,
-                { complaintId }
-              );
               return null;
             }
 
@@ -401,16 +365,8 @@ export function useFileUpload() {
           })
           .filter((att) => att !== null);
 
-        if (data.length > 0 && attachments.length === 0) {
-          console.error(
-            `[getComplaintAttachments] All junction records had broken relationships`,
-            { complaintId, count: data.length }
-          );
-        }
-
         return attachments;
       } catch (error) {
-        console.error(`[getComplaintAttachments] Unexpected error for complaint ${complaintId}:`, error);
         return [];
       }
     },

@@ -194,8 +194,6 @@ const RegisterPage: React.FC = () => {
       if (profileError) {
         console.error("Profile creation error:", profileError);
         // Don't fail the signup if profile creation has issues
-      } else {
-        console.log("Profile created/updated successfully for user:", authData.user.id);
       }
 
       // 3. Show success and advance to complete

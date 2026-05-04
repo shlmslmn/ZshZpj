@@ -195,10 +195,7 @@ export async function uploadFileWithMetadata(
     if (fileType === 'video' && attachmentData?.id) {
       const muxResult = await processVideoWithMux(uploadResult.filename, userId);
       if (muxResult.error) {
-        console.warn('Video uploaded but Mux processing failed:', muxResult.error);
         // Don't fail the upload - the attachment is still created and can be played from B2
-      } else if (muxResult.assetId) {
-        console.log(`Video uploaded and sent to Mux for processing. Asset ID: ${muxResult.assetId}`);
       }
     }
 

@@ -139,16 +139,11 @@ const TasksPage: React.FC = () => {
           return prevMap;
         }
 
-        console.log(`[TasksPage] Loading attachments for ${tasksToLoad}/${tasks.length} tasks (cached: ${prevMap.size})`);
-
         // Load attachments in background without blocking UI
         (async () => {
           for (const task of tasks) {
             if (!newMap.has(task.id)) {
               const attachments = await getTaskAttachments(task.id);
-              if (attachments.length > 0) {
-                console.log(`[TasksPage] Loaded ${attachments.length} attachments for task ${task.id}`);
-              }
               newMap.set(task.id, attachments as FileAttachment[]);
               // Update state incrementally
               setTaskAttachments(new Map(newMap));
@@ -184,16 +179,11 @@ const TasksPage: React.FC = () => {
           return prevMap;
         }
 
-        console.log(`[TasksPage] Loading attachments for ${todosToLoad}/${todoItems.length} todos (cached: ${prevMap.size})`);
-
         // Load attachments in background without blocking UI
         (async () => {
           for (const todo of todoItems) {
             if (!newMap.has(todo.id)) {
               const attachments = await getTaskAttachments(todo.task_id);
-              if (attachments.length > 0) {
-                console.log(`[TasksPage] Loaded ${attachments.length} attachments for todo task ${todo.task_id}`);
-              }
               newMap.set(todo.id, attachments as FileAttachment[]);
               // Update state incrementally
               setTodoAttachments(new Map(newMap));
@@ -325,12 +315,7 @@ const TasksPage: React.FC = () => {
             .eq("user_id", user.id)
             .single();
 
-          if (profileError) {
-            console.warn(`[loadData] Failed to fetch user profile for ${user.id}:`, {
-              code: profileError.code,
-              message: profileError.message,
-            });
-          }
+          // Profile error handled - user may not have profile created yet
 
           if (fetchedProfileData) {
             profileData = fetchedProfileData;
@@ -410,12 +395,7 @@ const TasksPage: React.FC = () => {
             .eq("provider_id", profileData.id)
             .order("created_at", { ascending: false });
 
-          if (todosError) {
-            console.warn(`[loadData] Failed to fetch todos for provider ${profileData.id}:`, {
-              code: todosError.code,
-              message: todosError.message,
-            });
-          }
+          // Todos error handled - may not have todos yet
 
           setTodoItems(todosData || []);
         }
