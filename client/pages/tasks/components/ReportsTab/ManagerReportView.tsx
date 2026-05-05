@@ -31,39 +31,8 @@ const ManagerReportView: React.FC<ManagerReportViewProps> = ({
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
-  const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
   const openIssues = issues.filter((i) => i.status === "open");
   const completionPercentage = taskReport?.percentage_complete || 0;
-
-  const handleApproveEvidence = async (evidenceId: string) => {
-    setIsSubmitting(true);
-    try {
-      await supabase
-        .from("task_evidence_submissions")
-        .update({
-          approved_at: new Date().toISOString(),
-          approved_by: currentUser.id,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", evidenceId);
-
-      toast({
-        title: "Success",
-        description: "Evidence approved",
-      });
-      onEvidenceApproved();
-    } catch (error) {
-      console.error("Error approving evidence:", error);
-      toast({
-        title: "Error",
-        description: "Failed to approve evidence",
-        variant: "destructive",
-      });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleResolveIssue = async (issueId: string) => {
     setIsSubmitting(true);
@@ -274,140 +243,67 @@ const ManagerReportView: React.FC<ManagerReportViewProps> = ({
       )}
 
       {/* Evidence Review */}
-      {evidenceRequirements && (
+      {evidenceSubmissions.length > 0 && (
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-lg font-semibold text-sheraton-navy mb-4">Evidence Review</h3>
 
-          <p className="text-sm text-gray-600 mb-4">
-            Required: {evidenceRequirements.required_evidence_types.join(", ")}
-          </p>
+          {evidenceRequirements && (
+            <p className="text-sm text-gray-600 mb-4">
+              Required: {evidenceRequirements.required_evidence_types.join(", ")}
+            </p>
+          )}
 
-          {/* Pending Evidence */}
-          {pendingEvidence.length > 0 && (
-            <div className="mb-6 p-4 bg-yellow-50 border-2 border-yellow-200 rounded-lg">
-              <p className="text-sm font-semibold text-yellow-800 mb-3">
-                ⏳ Pending Review ({pendingEvidence.length})
-              </p>
-              <div className="space-y-3">
-                {pendingEvidence.map((evidence: any) => (
-                  <div key={evidence.id} className="bg-white p-4 rounded border border-gray-200">
-                    <div className="flex justify-between items-start gap-3">
-                      <div className="flex-1">
-                        <p className="font-medium text-gray-800">
-                          {evidence.evidence_type.toUpperCase()}
-                        </p>
-                        {evidence.description && (
-                          <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>
-                        )}
+          <div className="space-y-3">
+            {evidenceSubmissions.map((evidence: any) => (
+              <div key={evidence.id} className="bg-gray-50 p-4 rounded border border-gray-200">
+                <div className="flex-1">
+                  <p className="font-medium text-gray-800">
+                    {evidence.evidence_type.toUpperCase()}
+                  </p>
+                  {evidence.description && (
+                    <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>
+                  )}
 
-                        {/* Attachment preview */}
-                        {evidence.attachments && (
-                          <div className="mt-3 rounded overflow-hidden">
-                            {evidence.attachments.file_type === 'image' ? (
-                              <img
-                                src={evidence.attachments.b2_url}
-                                alt={evidence.attachments.original_name}
-                                className="max-w-full max-h-96 rounded border border-gray-200"
-                              />
-                            ) : evidence.attachments.file_type === 'video' ? (
-                              <video
-                                src={evidence.attachments.b2_url}
-                                controls
-                                className="max-w-full max-h-96 rounded border border-gray-200 bg-black"
-                              />
-                            ) : (
-                              <div className="p-3 bg-gray-50 rounded border border-gray-200">
-                                <a
-                                  href={evidence.attachments.b2_url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
-                                >
-                                  📎 {evidence.attachments.original_name}
-                                  <span className="text-xs text-gray-500">
-                                    ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
-                                  </span>
-                                </a>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        <p className="text-xs text-gray-500 mt-2">
-                          Submitted: {new Date(evidence.submitted_at).toLocaleString()}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => handleApproveEvidence(evidence.id)}
-                        disabled={isSubmitting}
-                        className="px-3 py-2 bg-green-500 text-white text-sm rounded hover:bg-green-600 disabled:opacity-50 whitespace-nowrap"
-                      >
-                        Approve
-                      </button>
+                  {/* Attachment preview */}
+                  {evidence.attachments && (
+                    <div className="mt-3 rounded overflow-hidden">
+                      {evidence.attachments.file_type === 'image' ? (
+                        <img
+                          src={evidence.attachments.b2_url}
+                          alt={evidence.attachments.original_name}
+                          className="max-w-full max-h-96 rounded border border-gray-200"
+                        />
+                      ) : evidence.attachments.file_type === 'video' ? (
+                        <video
+                          src={evidence.attachments.b2_url}
+                          controls
+                          className="max-w-full max-h-96 rounded border border-gray-200 bg-black"
+                        />
+                      ) : (
+                        <div className="p-3 bg-white rounded border border-gray-200">
+                          <a
+                            href={evidence.attachments.b2_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
+                          >
+                            📎 {evidence.attachments.original_name}
+                            <span className="text-xs text-gray-500">
+                              ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
+                            </span>
+                          </a>
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  )}
+
+                  <p className="text-xs text-gray-500 mt-2">
+                    Submitted: {new Date(evidence.submitted_at).toLocaleString()}
+                  </p>
+                </div>
               </div>
-            </div>
-          )}
-
-          {/* Approved Evidence */}
-          {approvedEvidence.length > 0 && (
-            <div className="p-4 bg-green-50 border-2 border-green-200 rounded-lg">
-              <p className="text-sm font-semibold text-green-800 mb-3">
-                ✓ Approved ({approvedEvidence.length})
-              </p>
-              <div className="space-y-3">
-                {approvedEvidence.map((evidence: any) => (
-                  <div key={evidence.id} className="bg-white p-4 rounded border border-gray-200">
-                    <p className="font-medium text-gray-800">
-                      {evidence.evidence_type.toUpperCase()}
-                    </p>
-                    {evidence.description && (
-                      <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>
-                    )}
-
-                    {/* Attachment preview */}
-                    {evidence.attachments && (
-                      <div className="mt-3 rounded overflow-hidden">
-                        {evidence.attachments.file_type === 'image' ? (
-                          <img
-                            src={evidence.attachments.b2_url}
-                            alt={evidence.attachments.original_name}
-                            className="max-w-full max-h-96 rounded border border-gray-200"
-                          />
-                        ) : evidence.attachments.file_type === 'video' ? (
-                          <video
-                            src={evidence.attachments.b2_url}
-                            controls
-                            className="max-w-full max-h-96 rounded border border-gray-200 bg-black"
-                          />
-                        ) : (
-                          <div className="p-3 bg-gray-50 rounded border border-gray-200">
-                            <a
-                              href={evidence.attachments.b2_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
-                            >
-                              📎 {evidence.attachments.original_name}
-                              <span className="text-xs text-gray-500">
-                                ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
-                              </span>
-                            </a>
-                          </div>
-                        )}
-                      </div>
-                    )}
-
-                    <p className="text-xs text-green-700 mt-2">
-                      Approved: {new Date(evidence.approved_at).toLocaleString()}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       )}
 
