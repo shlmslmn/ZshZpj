@@ -6,6 +6,12 @@ interface EvidenceGalleryProps {
   evidenceSubmissions: TaskEvidenceSubmission[];
 }
 
+const isPdfOrDocument = (filename?: string): boolean => {
+  if (!filename) return false;
+  const lowerName = filename.toLowerCase();
+  return lowerName.endsWith('.pdf') || lowerName.endsWith('.doc') || lowerName.endsWith('.docx');
+};
+
 const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({ evidenceSubmissions }) => {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const selectedEvidence = selectedIndex !== null ? evidenceSubmissions[selectedIndex] : null;
@@ -168,23 +174,45 @@ const EvidenceGallery: React.FC<EvidenceGalleryProps> = ({ evidenceSubmissions }
                 className="max-w-full max-h-full"
               />
             ) : (
-              <div className="text-center">
-                <div className="text-6xl mb-4">📄</div>
-                <p className="text-white text-lg mb-2">
-                  {selectedEvidence.attachments?.original_name}
-                </p>
-                <p className="text-gray-400 mb-6">
-                  {(selectedEvidence.attachments?.file_size / 1024 / 1024).toFixed(2)} MB
-                </p>
-                <a
-                  href={selectedEvidence.attachments?.b2_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3 bg-sheraton-gold text-sheraton-navy rounded-lg font-semibold hover:bg-opacity-90 transition-all"
-                >
-                  <Download className="w-4 h-4" />
-                  Download
-                </a>
+              <div className="w-full h-full flex flex-col items-center justify-center">
+                {isPdfOrDocument(selectedEvidence.attachments?.original_name) ? (
+                  <>
+                    <iframe
+                      src={`${selectedEvidence.attachments?.b2_url}#toolbar=0`}
+                      className="w-full h-full border-0"
+                      title={selectedEvidence.attachments?.original_name}
+                    />
+                    <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 bg-black/80 px-4 py-2 rounded">
+                      <a
+                        href={selectedEvidence.attachments?.b2_url}
+                        download
+                        className="inline-flex items-center gap-2 text-sheraton-gold hover:text-white transition-colors"
+                      >
+                        <Download className="w-4 h-4" />
+                        Download
+                      </a>
+                    </div>
+                  </>
+                ) : (
+                  <div className="text-center">
+                    <div className="text-6xl mb-4">📄</div>
+                    <p className="text-white text-lg mb-2">
+                      {selectedEvidence.attachments?.original_name}
+                    </p>
+                    <p className="text-gray-400 mb-6">
+                      {(selectedEvidence.attachments?.file_size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                    <a
+                      href={selectedEvidence.attachments?.b2_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-6 py-3 bg-sheraton-gold text-sheraton-navy rounded-lg font-semibold hover:bg-opacity-90 transition-all"
+                    >
+                      <Download className="w-4 h-4" />
+                      Download
+                    </a>
+                  </div>
+                )}
               </div>
             )}
           </div>
