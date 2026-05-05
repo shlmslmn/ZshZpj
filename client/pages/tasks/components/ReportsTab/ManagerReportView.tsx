@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { supabase, Task as TaskType, TaskReport, TaskChecklist, TaskChecklistItem, TaskReportChecklistItem, TaskEvidenceSubmission, TaskIssue, TaskEvidenceRequirement } from "../../../../lib/supabase";
 import { toast } from "../../../../hooks/use-toast";
+import EvidenceGallery from "./EvidenceGallery";
 
 interface ManagerReportViewProps {
   task: TaskType;
@@ -242,68 +243,18 @@ const ManagerReportView: React.FC<ManagerReportViewProps> = ({
         </div>
       )}
 
-      {/* Evidence Review */}
+      {/* Evidence Review Gallery */}
       {evidenceSubmissions.length > 0 && (
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-lg font-semibold text-sheraton-navy mb-4">Evidence Review</h3>
 
           {evidenceRequirements && (
-            <p className="text-sm text-gray-600 mb-4">
+            <p className="text-sm text-gray-600 mb-6">
               Required: {evidenceRequirements.required_evidence_types.join(", ")}
             </p>
           )}
 
-          <div className="space-y-3">
-            {evidenceSubmissions.map((evidence: any) => (
-              <div key={evidence.id} className="bg-gray-50 p-4 rounded border border-gray-200">
-                <div className="flex-1">
-                  <p className="font-medium text-gray-800">
-                    {evidence.evidence_type.toUpperCase()}
-                  </p>
-                  {evidence.description && (
-                    <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>
-                  )}
-
-                  {/* Attachment preview */}
-                  {evidence.attachments && (
-                    <div className="mt-3 rounded overflow-hidden">
-                      {evidence.attachments.file_type === 'image' ? (
-                        <img
-                          src={evidence.attachments.b2_url}
-                          alt={evidence.attachments.original_name}
-                          className="max-w-full max-h-96 rounded border border-gray-200"
-                        />
-                      ) : evidence.attachments.file_type === 'video' ? (
-                        <video
-                          src={evidence.attachments.b2_url}
-                          controls
-                          className="max-w-full max-h-96 rounded border border-gray-200 bg-black"
-                        />
-                      ) : (
-                        <div className="p-3 bg-white rounded border border-gray-200">
-                          <a
-                            href={evidence.attachments.b2_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
-                          >
-                            📎 {evidence.attachments.original_name}
-                            <span className="text-xs text-gray-500">
-                              ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
-                            </span>
-                          </a>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <p className="text-xs text-gray-500 mt-2">
-                    Submitted: {new Date(evidence.submitted_at).toLocaleString()}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <EvidenceGallery evidenceSubmissions={evidenceSubmissions} />
         </div>
       )}
 
