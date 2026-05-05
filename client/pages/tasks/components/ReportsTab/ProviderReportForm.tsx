@@ -450,16 +450,32 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
                     <p className="font-medium text-gray-800">{evidence.evidence_type.toUpperCase()}</p>
                     {evidence.description && <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>}
 
-                    {/* Attachment link */}
+                    {/* Attachment preview */}
                     {evidence.attachments && (
-                      <a
-                        href={evidence.attachments.b2_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-sheraton-gold hover:underline mt-2 inline-block"
-                      >
-                        📎 {evidence.attachments.original_name}
-                      </a>
+                      <div className="mt-3 rounded overflow-hidden">
+                        {evidence.attachments.file_type === 'image' ? (
+                          <img
+                            src={evidence.attachments.b2_url}
+                            alt={evidence.attachments.original_name}
+                            className="max-w-full max-h-64 rounded border border-gray-200"
+                          />
+                        ) : evidence.attachments.file_type === 'video' ? (
+                          <video
+                            src={evidence.attachments.b2_url}
+                            controls
+                            className="max-w-full max-h-64 rounded border border-gray-200 bg-black"
+                          />
+                        ) : (
+                          <a
+                            href={evidence.attachments.b2_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-sheraton-gold hover:underline inline-block"
+                          >
+                            📎 {evidence.attachments.original_name}
+                          </a>
+                        )}
+                      </div>
                     )}
 
                     <p className="text-xs text-gray-500 mt-2">
@@ -481,16 +497,32 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
                     <p className="font-medium text-gray-800">{evidence.evidence_type.toUpperCase()}</p>
                     {evidence.description && <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>}
 
-                    {/* Attachment link */}
+                    {/* Attachment preview */}
                     {evidence.attachments && (
-                      <a
-                        href={evidence.attachments.b2_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-sheraton-gold hover:underline mt-2 inline-block"
-                      >
-                        📎 {evidence.attachments.original_name}
-                      </a>
+                      <div className="mt-3 rounded overflow-hidden">
+                        {evidence.attachments.file_type === 'image' ? (
+                          <img
+                            src={evidence.attachments.b2_url}
+                            alt={evidence.attachments.original_name}
+                            className="max-w-full max-h-64 rounded border border-gray-200"
+                          />
+                        ) : evidence.attachments.file_type === 'video' ? (
+                          <video
+                            src={evidence.attachments.b2_url}
+                            controls
+                            className="max-w-full max-h-64 rounded border border-gray-200 bg-black"
+                          />
+                        ) : (
+                          <a
+                            href={evidence.attachments.b2_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-sheraton-gold hover:underline inline-block"
+                          >
+                            📎 {evidence.attachments.original_name}
+                          </a>
+                        )}
+                      </div>
                     )}
 
                     <p className="text-xs text-gray-500 mt-2">

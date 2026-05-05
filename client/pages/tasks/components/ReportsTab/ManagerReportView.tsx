@@ -302,18 +302,34 @@ const ManagerReportView: React.FC<ManagerReportViewProps> = ({
 
                         {/* Attachment preview */}
                         {evidence.attachments && (
-                          <div className="mt-3 p-3 bg-gray-50 rounded">
-                            <a
-                              href={evidence.attachments.b2_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
-                            >
-                              📎 {evidence.attachments.original_name}
-                              <span className="text-xs text-gray-500">
-                                ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
-                              </span>
-                            </a>
+                          <div className="mt-3 rounded overflow-hidden">
+                            {evidence.attachments.file_type === 'image' ? (
+                              <img
+                                src={evidence.attachments.b2_url}
+                                alt={evidence.attachments.original_name}
+                                className="max-w-full max-h-96 rounded border border-gray-200"
+                              />
+                            ) : evidence.attachments.file_type === 'video' ? (
+                              <video
+                                src={evidence.attachments.b2_url}
+                                controls
+                                className="max-w-full max-h-96 rounded border border-gray-200 bg-black"
+                              />
+                            ) : (
+                              <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                                <a
+                                  href={evidence.attachments.b2_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
+                                >
+                                  📎 {evidence.attachments.original_name}
+                                  <span className="text-xs text-gray-500">
+                                    ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
+                                  </span>
+                                </a>
+                              </div>
+                            )}
                           </div>
                         )}
 
@@ -351,20 +367,36 @@ const ManagerReportView: React.FC<ManagerReportViewProps> = ({
                       <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>
                     )}
 
-                    {/* Attachment link */}
+                    {/* Attachment preview */}
                     {evidence.attachments && (
-                      <div className="mt-3 p-3 bg-gray-50 rounded">
-                        <a
-                          href={evidence.attachments.b2_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
-                        >
-                          📎 {evidence.attachments.original_name}
-                          <span className="text-xs text-gray-500">
-                            ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
-                          </span>
-                        </a>
+                      <div className="mt-3 rounded overflow-hidden">
+                        {evidence.attachments.file_type === 'image' ? (
+                          <img
+                            src={evidence.attachments.b2_url}
+                            alt={evidence.attachments.original_name}
+                            className="max-w-full max-h-96 rounded border border-gray-200"
+                          />
+                        ) : evidence.attachments.file_type === 'video' ? (
+                          <video
+                            src={evidence.attachments.b2_url}
+                            controls
+                            className="max-w-full max-h-96 rounded border border-gray-200 bg-black"
+                          />
+                        ) : (
+                          <div className="p-3 bg-gray-50 rounded border border-gray-200">
+                            <a
+                              href={evidence.attachments.b2_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm text-sheraton-gold hover:underline flex items-center gap-2"
+                            >
+                              📎 {evidence.attachments.original_name}
+                              <span className="text-xs text-gray-500">
+                                ({(evidence.attachments.file_size / 1024 / 1024).toFixed(2)} MB)
+                              </span>
+                            </a>
+                          </div>
+                        )}
                       </div>
                     )}
 
