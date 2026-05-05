@@ -31,7 +31,7 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
   currentUserProfile,
   onReportUpdated,
 }) => {
-  const { uploadFile } = useFileUpload();
+  const { uploadFile, uploadMultipleFiles } = useFileUpload();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [description, setDescription] = useState(taskReport?.description || "");
   const [percentage, setPercentage] = useState(taskReport?.percentage_complete || 0);
@@ -192,26 +192,31 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
     try {
       // Upload all files (proper B2 upload with attachments table)
       const filesToUpload = files.map((f) => f.file);
-      const uploadedFiles = await uploadFile(filesToUpload[0], "tasks");
+      const uploadedFilesList = await uploadMultipleFiles(filesToUpload, "tasks");
 
-      if (!uploadedFiles) {
-        throw new Error("Failed to upload file");
+      if (!uploadedFilesList || uploadedFilesList.length === 0) {
+        throw new Error("Failed to upload files");
       }
 
-      // Insert into task_evidence_submissions with the attachment_id
-      const { error: insertError } = await supabase
-        .from("task_evidence_submissions")
-        .insert({
-          task_id: task.id,
-          provider_id: currentUserProfile.id,
-          attachment_id: uploadedFiles.attachmentId,
-          evidence_type: evidenceType,
-          description: evidenceDescription,
-          submitted_at: new Date().toISOString(),
-        });
+      // Insert each uploaded file into task_evidence_submissions
+      const insertPromises = uploadedFilesList.map((uploadedFile) =>
+        supabase
+          .from("task_evidence_submissions")
+          .insert({
+            task_id: task.id,
+            provider_id: currentUserProfile.id,
+            attachment_id: uploadedFile.attachmentId,
+            evidence_type: evidenceType,
+            description: evidenceDescription,
+            submitted_at: new Date().toISOString(),
+          })
+      );
 
-      if (insertError) {
-        throw insertError;
+      const results = await Promise.all(insertPromises);
+      const hasError = results.some((result) => result.error);
+
+      if (hasError) {
+        throw new Error("Failed to save some evidence submissions");
       }
 
       toast({
@@ -344,7 +349,7 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
   const pendingEvidence = evidenceSubmissions.filter((e) => !e.approved_at);
   const approvedEvidence = evidenceSubmissions.filter((e) => e.approved_at);
   const openIssues = issues.filter((i) => i.status === "open");
-  const isReportComplete = percentage === 100 && pendingEvidence.length === 0 && openIssues.length === 0;
+  const isReportComplete = percentage >= 100;
 
   return (
     <div className="space-y-6">
@@ -445,16 +450,32 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
                     <p className="font-medium text-gray-800">{evidence.evidence_type.toUpperCase()}</p>
                     {evidence.description && <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>}
 
-                    {/* Attachment link */}
+                    {/* Attachment preview */}
                     {evidence.attachments && (
-                      <a
-                        href={evidence.attachments.b2_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-sheraton-gold hover:underline mt-2 inline-block"
-                      >
-                        📎 {evidence.attachments.original_name}
-                      </a>
+                      <div className="mt-3 rounded overflow-hidden">
+                        {evidence.attachments.file_type === 'image' ? (
+                          <img
+                            src={evidence.attachments.b2_url}
+                            alt={evidence.attachments.original_name}
+                            className="max-w-full max-h-64 rounded border border-gray-200"
+                          />
+                        ) : evidence.attachments.file_type === 'video' ? (
+                          <video
+                            src={evidence.attachments.b2_url}
+                            controls
+                            className="max-w-full max-h-64 rounded border border-gray-200 bg-black"
+                          />
+                        ) : (
+                          <a
+                            href={evidence.attachments.b2_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-sheraton-gold hover:underline inline-block"
+                          >
+                            📎 {evidence.attachments.original_name}
+                          </a>
+                        )}
+                      </div>
                     )}
 
                     <p className="text-xs text-gray-500 mt-2">
@@ -476,16 +497,32 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
                     <p className="font-medium text-gray-800">{evidence.evidence_type.toUpperCase()}</p>
                     {evidence.description && <p className="text-sm text-gray-600 mt-1">{evidence.description}</p>}
 
-                    {/* Attachment link */}
+                    {/* Attachment preview */}
                     {evidence.attachments && (
-                      <a
-                        href={evidence.attachments.b2_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-xs text-sheraton-gold hover:underline mt-2 inline-block"
-                      >
-                        📎 {evidence.attachments.original_name}
-                      </a>
+                      <div className="mt-3 rounded overflow-hidden">
+                        {evidence.attachments.file_type === 'image' ? (
+                          <img
+                            src={evidence.attachments.b2_url}
+                            alt={evidence.attachments.original_name}
+                            className="max-w-full max-h-64 rounded border border-gray-200"
+                          />
+                        ) : evidence.attachments.file_type === 'video' ? (
+                          <video
+                            src={evidence.attachments.b2_url}
+                            controls
+                            className="max-w-full max-h-64 rounded border border-gray-200 bg-black"
+                          />
+                        ) : (
+                          <a
+                            href={evidence.attachments.b2_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs text-sheraton-gold hover:underline inline-block"
+                          >
+                            📎 {evidence.attachments.original_name}
+                          </a>
+                        )}
+                      </div>
                     )}
 
                     <p className="text-xs text-gray-500 mt-2">
@@ -542,12 +579,15 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
                 maxFiles={5}
               />
 
-              <button
-                onClick={() => setShowEvidenceUpload(false)}
-                className="w-full px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50"
-              >
-                Cancel
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setShowEvidenceUpload(false)}
+                  className="flex-1 px-4 py-2 text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+              </div>
             </div>
           )}
         </div>
@@ -657,9 +697,9 @@ const ProviderReportForm: React.FC<ProviderReportFormProps> = ({
           <p className="text-gray-700 mb-4">
             When you've completed the work and submitted all required evidence, submit your report for manager review.
           </p>
-          {!isReportComplete && (
+          {percentage < 100 && (
             <p className="text-sm text-orange-600 mb-4">
-              ⚠ Note: You have {pendingEvidence.length} pending evidence submission(s) and {openIssues.length} open issue(s).
+              ⚠ Note: Mark completion at 100% to submit for review.
             </p>
           )}
           <button

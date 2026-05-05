@@ -351,12 +351,10 @@ const StaffPortalPage = () => {
 
   const handleTaskComplete = (taskId: string) => {
     // Here you would typically update the task status in the database
-    console.log("Completing task:", taskId);
   };
 
   const handleSubmitReport = () => {
     // Here you would typically submit the report to the supervisor
-    console.log("Submitting report:", reportContent);
     setReportContent("");
   };
 
@@ -379,8 +377,6 @@ const StaffPortalPage = () => {
       assignedTo: newTask.assignTo,
       checklist: filteredChecklist.length > 0 ? filteredChecklist : ["Task pending"],
     };
-
-    console.log("Creating task:", taskData);
 
     // Reset form
     setNewTask({
